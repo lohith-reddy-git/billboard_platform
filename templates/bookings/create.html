@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block title %}Book Billboard{% endblock %}
+{% block content %}
+
+<div class="row">
+    <!-- Left: Billboard summary -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h5 class="card-title">{{ billboard.title }}</h5>
+                <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ billboard.location }}</p>
+                <p><strong>Size:</strong> {{ billboard.get_size_display }}</p>
+                <p><strong>Price:</strong> <span class="text-success fw-bold">Rs. {{ billboard.price }} / month</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Booking form -->
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-body p-4">
+                <h4 class="mb-4">Complete Your Booking</h4>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <!-- Duration -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Duration (months)</label>
+                        <select name="duration" class="form-select" id="durationSelect">
+                            <option value="1">1 Month</option>
+                            <option value="2">2 Months</option>
+                            <option value="3">3 Months</option>
+                            <option value="6">6 Months</option>
+                            <option value="12">12 Months</option>
+                        </select>
+                        <p class="mt-2 text-muted">Total: <strong class="text-success" id="totalPrice">Rs. {{ billboard.price }}</strong></p>
+                    </div>
+
+                    <!-- Ad type selection -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Advertisement Type</label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card border-primary h-100" style="cursor:pointer" onclick="selectAdType('upload')">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-cloud-upload fs-1 text-primary"></i>
+                                        <h6 class="mt-2">Upload Ready File</h6>
+                                        <small class="text-muted">Upload your designed ad image</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card h-100" style="cursor:pointer" onclick="selectAdType('custom')">
+                                    <div class="card-body text-center">
+                                        <i class="bi bi-pencil-square fs-1 text-success"></i>
+                                        <h6 class="mt-2">Custom Text Design</h6>
+                                        <small class="text-muted">We design it for you</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="ad_type" id="adTypeInput" value="">
+                    </div>
+
+                    <!-- Upload section -->
+                    <div id="uploadSection" class="mb-4" style="display:none">
+                        <label class="form-label fw-bold">Upload Your Ad Image</label>
+                        <input type="file" name="ad_file" class="form-control" accept="image/*">
+                        <small class="text-muted">Supported: JPG, PNG. Recommended size matches billboard dimensions.</small>
+                    </div>
+
+                    <!-- Custom text section -->
+                    <div id="customSection" class="mb-4" style="display:none">
+                        <label class="form-label fw-bold">Main Text / Business Name</label>
+                        <input type="text" name="ad_text" class="form-control mb-3" placeholder="e.g. Lohith Enterprises">
+                        <label class="form-label fw-bold">Tagline</label>
+                        <input type="text" name="ad_tagline" class="form-control" placeholder="e.g. Quality you can trust">
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100" id="submitBtn" disabled>
+                        <i class="bi bi-credit-card"></i> Proceed to Payment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const price = {{ billboard.price }};
+
+document.getElementById('durationSelect').addEventListener('change', function() {
+    const months = parseInt(this.value);
+    document.getElementById('totalPrice').textContent = 'Rs. ' + (price * months).toLocaleString();
+});
+
+function selectAdType(type) {
+    document.getElementById('adTypeInput').value = type;
+    document.getElementById('uploadSection').style.display = type === 'upload' ? 'block' : 'none';
+    document.getElementById('customSection').style.display = type === 'custom' ? 'block' : 'none';
+    document.getElementById('submitBtn').disabled = false;
+
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('border-primary', 'border-success'));
+    if (type === 'upload') {
+        document.querySelectorAll('.card')[0].classList.add('border-primary');
+    } else {
+        document.querySelectorAll('.card')[1].classList.add('border-success');
+    }
+}
+</script>
+{% endblock %}

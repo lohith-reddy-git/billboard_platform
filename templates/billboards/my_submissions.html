@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}My Billboard Submissions{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3><i class="bi bi-collection"></i> My Billboard Submissions</h3>
+  <a href="/billboards/submit/" class="btn btn-success">
+    <i class="bi bi-plus"></i> Submit New Billboard
+  </a>
+</div>
+
+{% if billboards %}
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  {% for bb in billboards %}
+  <div class="col">
+    <div class="card h-100 shadow-sm">
+      {% if bb.image %}
+        <img src="{{ bb.image.url }}" class="card-img-top" style="height:180px; object-fit:cover;">
+      {% else %}
+        <div class="bg-secondary text-white d-flex align-items-center justify-content-center" style="height:180px;">
+          <i class="bi bi-image fs-1"></i>
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <h5 class="card-title">{{ bb.title }}</h5>
+        <p class="text-muted mb-1"><i class="bi bi-geo-alt"></i> {{ bb.location }}</p>
+        <p class="mb-1"><strong>Size:</strong> {{ bb.get_size_display }}</p>
+        <p class="mb-2"><strong>Price:</strong> <span class="text-success fw-bold">Rs. {{ bb.price }}</span> / month</p>
+        <p class="mb-0">
+          <strong>Status:</strong>
+          {% if bb.status == "available" %}
+            <span class="badge bg-success">Approved & Live</span>
+          {% elif bb.status == "pending" %}
+            <span class="badge bg-warning text-dark">Pending Approval</span>
+          {% elif bb.status == "rejected" %}
+            <span class="badge bg-danger">Rejected</span>
+          {% elif bb.status == "booked" %}
+            <span class="badge bg-primary">Booked</span>
+          {% else %}
+            <span class="badge bg-secondary">{{ bb.get_status_display }}</span>
+          {% endif %}
+        </p>
+      </div>
+      <div class="card-footer text-muted small">
+        Submitted on {{ bb.created_at|date:"d M Y" }}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="bi bi-display fs-1 text-muted"></i>
+  <p class="mt-3 text-muted">You haven't submitted any billboards yet.</p>
+  <a href="/billboards/submit/" class="btn btn-success">Submit Your First Billboard</a>
+</div>
+{% endif %}
+{% endblock %}

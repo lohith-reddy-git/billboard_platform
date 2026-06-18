@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Submit Your Billboard{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card shadow">
+      <div class="card-body p-4">
+        <h4 class="mb-1"><i class="bi bi-plus-circle"></i> Submit Your Billboard</h4>
+        <p class="text-muted mb-4">Fill in the details below. Your billboard will be listed after admin approval.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+          {% csrf_token %}
+
+          <!-- Location Section -->
+          <div class="card mb-4 border-primary">
+            <div class="card-header bg-primary text-white fw-bold">
+              <i class="bi bi-geo-alt"></i> Billboard Location
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">City <span class="text-danger">*</span></label>
+                  {{ loc_form.city }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Area <span class="text-danger">*</span></label>
+                  {{ loc_form.area }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Pincode <span class="text-danger">*</span></label>
+                  {{ loc_form.pincode }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Landmark</label>
+                  {{ loc_form.landmark }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Billboard Details Section -->
+          <div class="card mb-4 border-success">
+            <div class="card-header bg-success text-white fw-bold">
+              <i class="bi bi-display"></i> Billboard Details
+            </div>
+            <div class="card-body">
+              <div class="row g-3">
+                <div class="col-md-12">
+                  <label class="form-label">Billboard Title <span class="text-danger">*</span></label>
+                  {{ bb_form.title }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Size <span class="text-danger">*</span></label>
+                  {{ bb_form.size }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Price per Month (Rs.) <span class="text-danger">*</span></label>
+                  {{ bb_form.price }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Facing Direction</label>
+                  {{ bb_form.facing }}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Billboard Photo</label>
+                  {{ bb_form.image }}
+                </div>
+                <div class="col-md-12">
+                  <label class="form-label">Description</label>
+                  {{ bb_form.description }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i>
+            Your billboard will be reviewed by our team and listed within 24 hours after approval.
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg w-100">
+            <i class="bi bi-send"></i> Submit Billboard for Approval
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

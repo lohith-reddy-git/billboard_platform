@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card shadow">
+      <div class="card-body p-4">
+        <h4 class="mb-4 text-center"><i class="bi bi-credit-card"></i> Complete Payment</h4>
+        <div class="alert alert-info">
+          <h6 class="fw-bold">Booking Summary</h6>
+          <p class="mb-1"><strong>Billboard:</strong> {{ booking.billboard.title }}</p>
+          <p class="mb-1"><strong>Location:</strong> {{ booking.billboard.location }}</p>
+          <p class="mb-1"><strong>Duration:</strong> {{ booking.duration }} month(s)</p>
+          <p class="mb-0"><strong>Total:</strong> <span class="text-success fw-bold fs-5">Rs. {{ amount_display }}</span></p>
+        </div>
+        <button id="payBtn" class="btn btn-success btn-lg w-100 mt-3">
+          <i class="bi bi-lock"></i> Pay Rs. {{ amount_display }} Securely
+        </button>
+        <p class="text-center text-muted mt-3"><small><i class="bi bi-shield-check"></i> Secured by Razorpay</small></p>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+document.getElementById("payBtn").addEventListener("click", function() {
+  var options = {
+    key: "{{ razorpay_key_id }}",
+    amount: {{ amount }},
+    currency: "INR",
+    name: "BillboardHub",
+    description: "Billboard Booking #{{ booking.pk }}",
+    order_id: "{{ razorpay_order_id }}",
+    handler: function(response) {
+      var form = document.createElement("form");
+      form.method = "POST";
+      form.action = "/payments/success/";
+      var fields = {
+        "razorpay_order_id": response.razorpay_order_id,
+        "razorpay_payment_id": response.razorpay_payment_id,
+        "razorpay_signature": response.razorpay_signature,
+        "csrfmiddlewaretoken": "{{ csrf_token }}"
+      };
+      for (var key in fields) {
+        var input = document.createElement("input");
+        input.type = "hidden"; input.name = key; input.value = fields[key];
+        form.appendChild(input);
+      }
+      document.body.appendChild(form);
+      form.submit();
+    },
+    prefill: { name: "{{ request.user.get_full_name }}", email: "{{ request.user.email }}" },
+    theme: { color: "#0d6efd" }
+  };
+  new Razorpay(options).open();
+});
+</script>
+{% endblock %}
